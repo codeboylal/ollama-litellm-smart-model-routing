@@ -1,0 +1,14 @@
+# Keys and passwords - never push
+.env
+.env.*
+!.env.example
+
+# Backups and logs
+*.bak
+*.orig
+*.log
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store

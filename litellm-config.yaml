@@ -1,0 +1,30 @@
+model_list:
+  # Choose this one in the chat; it picks a model below for each prompt
+  - model_name: smart-router
+    litellm_params:
+      model: auto_router/complexity_router
+      complexity_router_config:
+        max_tokens_from_tier_model: false   # keep the caller's answer length limit
+        tiers:
+          SIMPLE: small
+          MEDIUM: medium
+          COMPLEX: large
+          REASONING: large
+
+  - model_name: small
+    litellm_params:
+      model: ollama_chat/qwen3.5:2b
+      api_base: http://ollama:11434
+      think: false
+
+  - model_name: medium
+    litellm_params:
+      model: ollama_chat/gemma4:e4b
+      api_base: http://ollama:11434
+      think: false
+
+  - model_name: large
+    litellm_params:
+      model: ollama_chat/qwen3.5:9b
+      api_base: http://ollama:11434
+      think: false

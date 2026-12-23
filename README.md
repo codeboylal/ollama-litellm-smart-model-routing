@@ -14,6 +14,85 @@ Open WebUI (chat)  ->  LiteLLM (picks a model)  ->  Ollama (runs it)
 | `litellm-config.yaml` | The routing rules: which model handles which level of difficulty |
 | `.env` | Passwords and keys. Do not share it |
 
+## Before you start: NVIDIA GPU or CPU
+
+You need Docker with Docker Compose. Then check whether your computer has an NVIDIA GPU:
+
+```bash
+nvidia-smi
+```
+
+If it shows your GPU, follow **Option A**. If you have no NVIDIA GPU, follow **Option B**.
+If you have one but the command fails, install the NVIDIA driver first.
+
+### Option A: NVIDIA GPU
+
+Docker needs the NVIDIA Container Toolkit to use the GPU. These steps are for Ubuntu and Debian.
+For Fedora, RHEL, openSUSE and others, see the
+[NVIDIA install guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+
+1. Add NVIDIA's package repository:
+
+   ```bash
+   sudo apt-get update && sudo apt-get install -y --no-install-recommends ca-certificates curl gnupg2
+
+   curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+
+   curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+     sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+     sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+   ```
+
+2. Install the toolkit:
+
+   ```bash
+   sudo apt-get update
+   sudo apt-get install -y nvidia-container-toolkit
+   ```
+
+3. Connect it to Docker. The restart briefly stops any running containers:
+
+   ```bash
+   sudo nvidia-ctk runtime configure --runtime=docker
+   sudo systemctl restart docker
+   ```
+
+4. Check that a container can see the GPU. This should print the same table as before:
+
+   ```bash
+   docker run --rm --gpus all ubuntu nvidia-smi
+   ```
+
+The default settings are for a GPU with 8 GB of memory.
+
+### Option B: CPU only
+
+`docker-compose.yml` asks for an NVIDIA GPU, so Ollama will not start without one. To turn that off,
+create `docker-compose.override.yml` in this folder. Docker Compose 2.24 or newer reads it by itself:
+
+```bash
+cat > docker-compose.override.yml <<'EOF'
+services:
+  ollama:
+    deploy: !reset null
+EOF
+```
+
+Keep this file on your computer only. If you commit it, the GPU is turned off for everyone.
+
+Answers are much slower on a CPU, and the default medium and large models need about 7 GB of
+free RAM. If they are too slow, use smaller models.
+
+### Check what is being used
+
+After finishing the setup below, send a prompt and then run:
+
+```bash
+docker exec ollama ollama ps
+```
+
+The `PROCESSOR` column shows `GPU`, `CPU`, or a split of both if the model does not fit in GPU memory.
+
 ## Setup
 
 1. Create `.env` (skip this if it already exists). Do not change these values later:

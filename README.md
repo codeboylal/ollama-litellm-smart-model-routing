@@ -155,3 +155,33 @@ To delete it, run `docker exec ollama ollama rm <model>`.
 - Small models can get facts wrong.
 - If a model is deleted or its download failed, run `docker compose restart ollama` to pull it again.
 - `docker compose down` stops everything and keeps the data. Adding `-v` deletes the models, chats and logs.
+
+
+## Testing Model Smart Routing 
+
+Level 1: SIMPLE → qwen3.5:2b
+
+What is the capital of Japan?
+How many days are in a leap year?
+Give me three fruits that are red.
+
+Level 2: MEDIUM → gemma4:e4b
+
+Write a python function to check if a number is prime.
+Write a sql query to find the top 5 customers by total sales.
+Write a javascript function that removes duplicates from a list.
+
+Level 3: COMPLEX → qwen3.5:9b
+
+Build a python api endpoint with authentication that reads from a database, and optimize it for low latency.
+Design a scalable microservice architecture for an online shop, including the database schema and api.
+Refactor a python function that queries a database so it supports concurrency and has better performance.
+
+Level 4: REASONING → qwen3.5:9b
+
+Think through this step by step: a farmer must cross a river with a wolf, a goat and a cabbage, and the boat holds only one of them. Explain your reasoning.
+Think carefully and weigh the options: should a small startup use a monolith or a microservice architecture? Compare the pros and cons step by step.
+Analyze this step by step and explain your reasoning: a database is fast with 10 users but slow with 1000. What are the likely causes, and which should we check first?
+
+WATCH COMMAND
+watch -n 1 docker exec ollama ollama ps

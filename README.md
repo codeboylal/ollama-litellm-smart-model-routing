@@ -12,11 +12,13 @@ Open WebUI (chat)  ->  LiteLLM (picks a model)  ->  Ollama (runs it)
 |---|---|
 | `docker-compose.yml` | Starts the containers: Ollama, LiteLLM, its Postgres database, and Open WebUI |
 | `litellm-config.yaml` | The routing rules: which model handles which level of difficulty |
-| `.env` | Passwords and keys. Do not share it |
+| `.env` | Your model names, passwords and keys. Do not share it |
+| `.env.example` | Template for `.env`, safe to share |
 
 ## Setup
 
-1. Create `.env` (skip this if it already exists). Do not change these values later:
+1. Create `.env` (skip this if it already exists). Do not change the keys and
+   passwords later; you can change the models at any time:
 
    ```bash
    cat > .env <<EOF
@@ -24,6 +26,10 @@ Open WebUI (chat)  ->  LiteLLM (picks a model)  ->  Ollama (runs it)
    LITELLM_SALT_KEY=sk-$(openssl rand -hex 32)
    POSTGRES_PASSWORD=$(openssl rand -hex 24)
    WEBUI_SECRET_KEY=$(openssl rand -hex 32)
+   SMALL_MODEL=qwen3.5:2b
+   MEDIUM_MODEL=gemma4:e4b
+   LARGE_MODEL=qwen3.5:9b
+   EXTRA_MODELS=""
    EOF
    ```
 
@@ -34,7 +40,7 @@ Open WebUI (chat)  ->  LiteLLM (picks a model)  ->  Ollama (runs it)
    ```
 
 3. Wait for the models to download (about 16 GB the first time). The `ollama` container pulls
-   every model listed under `MODELS` in `docker-compose.yml` by itself when it starts. To see which are ready:
+   every model named in `.env` by itself when it starts. To see which are ready:
 
    ```bash
    docker compose logs ollama | grep -E "Pulling|Ready|FAILED|finished"
@@ -47,7 +53,7 @@ Open WebUI (chat)  ->  LiteLLM (picks a model)  ->  Ollama (runs it)
 
 ## Test
 
-Pick `smart-router` in Open WebUI and send each prompt in a new chat:
+Pick `smart-router` in Open WebUI and send each prompt in a new chat. The models shown are the defaults:
 
 | Prompt | Level | Model |
 |---|---|---|
@@ -59,16 +65,34 @@ Pick `smart-router` in Open WebUI and send each prompt in a new chat:
 To see which model answered, open http://localhost:4000/ui, log in as `admin` with
 `LITELLM_MASTER_KEY` as the password, and open **Logs**.
 
-## Add a model
+## Add or change models
 
-1. In `docker-compose.yml`, add its name on a new line under `MODELS`. Names are listed at
-   https://ollama.com/library.
-2. Run `docker compose up -d`. The model downloads by itself, and you can then pick it in Open WebUI.
-3. To let `smart-router` use it, also edit `litellm-config.yaml`: put the name after `ollama_chat/`
-   in the `small`, `medium` or `large` entry. Then run `docker compose restart litellm`.
+Edit `.env` only. Names are listed at https://ollama.com/library.
 
-Removing a line from `MODELS` stops the automatic download but does not delete the model.
-To delete it, run `docker exec ollama ollama rm <model>`.
+| Variable | Used for |
+|---|---|
+| `SMALL_MODEL` | SIMPLE prompts |
+| `MEDIUM_MODEL` | MEDIUM prompts |
+| `LARGE_MODEL` | COMPLEX and REASONING prompts |
+| `EXTRA_MODELS` | Optional. Downloaded so you can pick them in Open WebUI, but not used by the router |
+
+Separate extra models with spaces:
+
+```bash
+EXTRA_MODELS="llama3.2:3b mistral:7b"
+```
+
+Then apply the change:
+
+```bash
+docker compose up -d
+```
+
+New models download by themselves. Until a download finishes, prompts sent to that model fail.
+Use `up -d`, not `restart`, because `restart` does not read `.env` again.
+
+Removing a name from `.env` does not delete the model. To delete it, run
+`docker exec ollama ollama rm <model>`.
 
 ## Good to know
 

@@ -2,16 +2,13 @@ name: ai-ml
 
 services:
   # Runs the models (NVIDIA GPU).
-  # On every start it also pulls the models listed under MODELS.
+  # On every start it also pulls the models named in .env.
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
     environment:
-      # Models to pull, one per line. Add or remove lines here.
-      MODELS: |
-        qwen3.5:2b
-        gemma4:e4b
-        qwen3.5:9b
+      # Models to pull. Change them in .env, not here.
+      MODELS: ${SMALL_MODEL:?set it in .env} ${MEDIUM_MODEL:?set it in .env} ${LARGE_MODEL:?set it in .env} ${EXTRA_MODELS:-}
       OLLAMA_CONTEXT_LENGTH: 32768
       OLLAMA_KEEP_ALIVE: 30m
       OLLAMA_FLASH_ATTENTION: 1
@@ -60,6 +57,10 @@ services:
     volumes:
       - ./litellm-config.yaml:/app/config.yaml:ro
     environment:
+      # Used by litellm-config.yaml
+      SMALL_MODEL: ollama_chat/${SMALL_MODEL:?set it in .env}
+      MEDIUM_MODEL: ollama_chat/${MEDIUM_MODEL:?set it in .env}
+      LARGE_MODEL: ollama_chat/${LARGE_MODEL:?set it in .env}
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set it in .env}
       LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set it in .env}
       DATABASE_URL: postgresql://litellm:${POSTGRES_PASSWORD:?set it in .env}@db:5432/litellm

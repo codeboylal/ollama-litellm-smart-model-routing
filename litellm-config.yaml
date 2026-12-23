@@ -11,20 +11,21 @@ model_list:
           COMPLEX: large
           REASONING: large
 
+  # The model names below come from .env
   - model_name: small
     litellm_params:
-      model: ollama_chat/qwen3.5:2b
+      model: os.environ/SMALL_MODEL
       api_base: http://ollama:11434
       think: false
 
   - model_name: medium
     litellm_params:
-      model: ollama_chat/gemma4:e4b
+      model: os.environ/MEDIUM_MODEL
       api_base: http://ollama:11434
       think: false
 
   - model_name: large
     litellm_params:
-      model: ollama_chat/qwen3.5:9b
+      model: os.environ/LARGE_MODEL
       api_base: http://ollama:11434
       think: false
